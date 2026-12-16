@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Piloter le bouton S1 avec un ESP32 et un BC547</title>
+<meta name="claude:search" content="Schéma de câblage d’un transistor NPN BC547 branché en parallèle du bouton S1 d’une télécommande, commandé par un GPIO d’ESP32 à travers une résistance de 10 kΩ. Montre le branchement pas à pas, le brochage du BC547 et un code de test. Aussi appelé montage transistor en interrupteur, simulateur d’appui de bouton.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+<style>
+:root{
+  --bg:#f3f5f1;--ink:#17261f;--muted:#52635a;--line:#c9d3cb;--copper:#b8641e;--pcb:#1c6b4c;--code:#e6ece6;
+  --f:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",sans-serif;
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){--bg:#101a15;--ink:#e6efe8;--muted:#9bb0a3;--line:#2b3d33;--copper:#e39a55;--pcb:#5cc79b;--code:#18261f;color-scheme:dark}
+}
+:root[data-theme="dark"]{--bg:#101a15;--ink:#e6efe8;--muted:#9bb0a3;--line:#2b3d33;--copper:#e39a55;--pcb:#5cc79b;--code:#18261f;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f);line-height:1.6}
+main{max-width:760px;margin:0 auto;padding:28px 18px 56px}
+h1{font-size:clamp(1.7rem,5vw,2.4rem);line-height:1.15;margin:0 0 12px}
+h2{font-size:1.25rem;margin:36px 0 10px;padding-top:14px;border-top:1px solid var(--line)}
+p{margin:0 0 12px;max-width:62ch}
+.lead{font-size:1.1rem;color:var(--muted)}
+figure{margin:22px 0 0}
+svg{display:block;width:100%;height:auto}
+.w{fill:none;stroke:var(--copper);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.g{fill:none;stroke:var(--ink);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.p{fill:none;stroke:var(--pcb);stroke-width:2.5}
+.dot{fill:var(--copper)}
+.arr{fill:var(--ink)}
+.t{fill:var(--ink);font:15px var(--f)}
+.b{font-weight:700}
+.m{fill:var(--muted);font:14px var(--f)}
+ol{padding-left:22px;margin:0}
+li{margin-bottom:8px;max-width:62ch}
+.pin{display:flex;gap:20px;align-items:center;flex-wrap:wrap}
+.pin svg{width:180px;flex:none}
+pre{background:var(--code);padding:14px 16px;border-radius:6px;overflow-x:auto;font:14px/1.5 ui-monospace,Menlo,Consolas,monospace;margin:0}
+.note{color:var(--muted)}
+</style>
+</head>
+<body>
+<main>
+<h1>Piloter le bouton S1 avec un ESP32</h1>
+<p class="lead">Un BC547 branché en parallèle du bouton le « presse » quand le GPIO passe à 3,3 V. Le bouton d’origine reste en place.</p>
+
+<figure>
+<svg viewBox="0 0 720 350" role="img" aria-labelledby="t1 d1">
+<title id="t1">Schéma de câblage ESP32, BC547 et bouton S1</title>
+<desc id="d1">Le GPIO de l’ESP32 passe par une résistance de 10 kilohms vers la base du BC547. Le collecteur va au côté gauche de S1, l’émetteur au côté droit, relié au moins de la pile et au GND de l’ESP32.</desc>
+<rect class="p" x="30" y="90" width="130" height="200" rx="6"/>
+<text class="t b" x="95" y="118" text-anchor="middle">ESP32</text>
+<text class="t" x="150" y="144" text-anchor="end">GPIO 4</text>
+<text class="t" x="150" y="274" text-anchor="end">GND</text>
+
+<path class="w" d="M160 140H210"/>
+<rect class="p" x="210" y="128" width="70" height="24" rx="3"/>
+<text class="t" x="245" y="118" text-anchor="middle">10 kΩ</text>
+<path class="w" d="M280 140H345"/>
+
+<path class="g" style="stroke-width:5" d="M345 110V170"/>
+<path class="w" d="M345 125L385 100V70H520V125"/>
+<path class="w" d="M345 155L385 180V300"/>
+<polygon class="arr" points="383,179 371,177 376,169"/>
+<text class="m" x="330" y="168" text-anchor="end">B</text>
+<text class="m" x="398" y="98">C</text>
+<text class="m" x="398" y="196">E</text>
+<text class="t" x="392" y="56">Côté gauche de S1 (+2,9 V)</text>
+<text class="t" x="400" y="262">Côté droit de S1 (0 V)</text>
+
+<circle class="dot" cx="520" cy="125" r="4"/>
+<circle class="dot" cx="520" cy="160" r="4"/>
+<path class="w" d="M520 160L542 128"/>
+<path class="w" d="M520 160V300"/>
+<text class="t b" x="558" y="144">S1</text>
+<text class="m" x="558" y="164">ton bouton d’origine</text>
+
+<path class="g" d="M160 270H200V300H520"/>
+<circle class="dot" cx="385" cy="300" r="4"/>
+<circle class="dot" cx="520" cy="300" r="4"/>
+<text class="t" x="200" y="326">Moins de la pile = côté droit de S1 = GND de l’ESP32</text>
+</svg>
+</figure>
+
+<h2>Branchement</h2>
+<ol>
+<li>GPIO de l’ESP32, puis résistance de 10 kΩ, puis base du BC547 (patte du milieu).</li>
+<li>Collecteur du BC547 sur le côté gauche de S1, celui qui lit +2,9 V.</li>
+<li>Émetteur du BC547 sur le côté droit de S1, celui qui lit 0 V.</li>
+<li>GND de l’ESP32 sur le moins de la pile de la télécommande.</li>
+<li>Laisse S1 en place : le transistor se met en parallèle du bouton.</li>
+</ol>
+
+<h2>Les pattes du BC547</h2>
+<div class="pin">
+<svg viewBox="0 0 180 130" role="img" aria-label="BC547 vu de face : collecteur, base, émetteur de gauche à droite">
+<path class="p" d="M30 60A60 60 0 0 1 150 60Z"/>
+<path class="g" d="M55 60V100M90 60V100M125 60V100"/>
+<text class="t b" x="55" y="122" text-anchor="middle">C</text>
+<text class="t b" x="90" y="122" text-anchor="middle">B</text>
+<text class="t b" x="125" y="122" text-anchor="middle">E</text>
+</svg>
+<p>Face plate vers toi, pattes vers le bas : collecteur, base, émetteur, de gauche à droite. Vérifie sur la fiche de ton lot avant de brancher, certains fabricants inversent l’ordre.</p>
+</div>
+
+<h2>Code de test</h2>
+<p>Un appui bref de 200 ms toutes les 5 secondes. Change la broche selon ton câblage.</p>
+<pre>const int PIN = 4;
+
+void setup() {
+  pinMode(PIN, OUTPUT);
+  digitalWrite(PIN, LOW);
+}
+
+void loop() {
+  digitalWrite(PIN, HIGH);  // appui
+  delay(200);
+  digitalWrite(PIN, LOW);   // relâché
+  delay(5000);
+}</pre>
+</main>
+</body>
+</html>
